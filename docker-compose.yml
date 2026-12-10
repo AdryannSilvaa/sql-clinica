@@ -1,0 +1,17 @@
+# Sobe o PostgreSQL já com o schema, as funções, as views e os dados de exemplo.
+# Os scripts de /docker-entrypoint-initdb.d rodam em ordem alfabética na primeira inicialização.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: clinica
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: America/Sao_Paulo
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_funcoes_triggers.sql:/docker-entrypoint-initdb.d/02_funcoes_triggers.sql:ro
+      - ./sql/03_views.sql:/docker-entrypoint-initdb.d/03_views.sql:ro
+      - ./sql/04_dados.sql:/docker-entrypoint-initdb.d/04_dados.sql:ro
