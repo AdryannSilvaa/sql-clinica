@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  testes-sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: clinica
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: clinica
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar schema, funções, views e dados
+        run: |
+          for f in sql/01_schema.sql sql/02_funcoes_triggers.sql sql/03_views.sql sql/04_dados.sql; do
+            echo "::group::$f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+            echo "::endgroup::"
+          done
+      - name: Consultas analíticas
+        run: psql -v ON_ERROR_STOP=1 -f sql/05_consultas_analiticas.sql
+      - name: Testes das regras de negócio
+        run: psql -v ON_ERROR_STOP=1 -f tests/testes.sql
